@@ -1,0 +1,384 @@
+#pragma kernel Simulate
+#pragma kernel ClearBuffer
+
+#include "Utilities/VoxelUtilites.hlsl"
+#include "Utilities/Random.hlsl"
+
+// Voxel Types
+#define EMPTY 0
+#define WOOD 1
+#define SAND 2
+#define WATER 3
+#define FIRE 4
+#define STEAM 5
+#define SMOKE 6
+
+// Directions
+static const uint DIR_UP_RIGHT = 0;
+static const uint DIR_UP_BACK = 1;
+static const uint DIR_UP_LEFT = 2;
+static const uint DIR_UP_FRONT = 3;
+static const uint DIR_UP = 4;
+static const uint DIR_RIGHT = 5;
+static const uint DIR_BACK = 6;
+static const uint DIR_LEFT = 7;
+static const uint DIR_FRONT = 8;
+static const uint DIR_DOWN = 9;
+static const uint DIR_DOWN_RIGHT = 10;
+static const uint DIR_DOWN_BACK = 11;
+static const uint DIR_DOWN_LEFT = 12;
+static const uint DIR_DOWN_FRONT = 13;
+
+RWStructuredBuffer<uint> _VoxelReadBuffer;
+RWStructuredBuffer<uint> _VoxelWriteBuffer;
+RWStructuredBuffer<uint> _VoxelStatsBuffer;
+
+uint _Width;
+uint _Height;
+uint _Depth;
+
+static const int3 neighbourVoxels[14] = {
+  int3(1, 1, 0), // Up Right - 0
+  int3(0, 1, -1), // Up Back - 1
+  int3(-1,1, 0), // Up Left - 2
+  int3(0,1,1), // Up Front - 3
+  int3(0,1, 0), // Up - 4
+  int3(1,0,0), // Right - 5
+  int3(0,0,-1), // Back - 6
+  int3(-1,0,0), // Left - 7
+  int3(0,0,1), // Front - 8
+  int3(0,-1,0), // Down - 9
+  int3(1, -1, 0), // Down Right - 10
+  int3(0, -1, -1), // Down Back - 11
+  int3(-1, -1, 0), // Down Left - 12
+  int3(0, -1, 1), // Down Front - 13
+};
+
+// -------------------------- BUFFER INTERACTION LOGICS -------------------------------
+
+int GetIndex(int3 id) {
+  if (any(id < 0)) {
+    return -1;
+  }
+  
+  if (id.x >= (int)_Width) {
+    return -1;
+  }
+  
+  if (id.y >= (int)_Height) {
+    return -1;
+  }
+  
+  if (id.z >= (int)_Depth) {
+    return -1;
+  }
+  
+  return id.x + id.y * _Width + id.z * _Width * _Height;
+}
+
+bool AttemptMove(int currentIndex, int targetIndex, uint sourceVoxelData) {
+  uint originalValueAtTarget;
+    
+  InterlockedCompareExchange(_VoxelWriteBuffer[targetIndex], EMPTY, sourceVoxelData, originalValueAtTarget);
+
+  if (originalValueAtTarget == EMPTY) {
+    return true; // We moved!
+  }
+
+  return false;
+}
+
+bool AttemptDisplace(int currentIndex, int targetIndex, uint sourceVoxelData) {
+  // Check what is currently in the READ buffer at the target
+  uint targetVoxelRead = _VoxelReadBuffer[targetIndex];
+  uint targetDensity = UnpackDensity(targetVoxelRead);
+  uint sourceDensity = UnpackDensity(sourceVoxelData);
+
+  // Only displace if we are heavier
+  if (sourceDensity <= targetDensity)
+    return false;
+
+  // Use InterlockedCompareExchange to try and replace the target.
+  // This expects the WriteBuffer to still look like the ReadBuffer (haven't been modified yet).
+  uint originalValueAtTarget;
+  InterlockedCompareExchange(_VoxelWriteBuffer[targetIndex], targetVoxelRead, sourceVoxelData, originalValueAtTarget);
+
+  if (originalValueAtTarget == targetVoxelRead) {
+        // Success: We took their spot. Move them to our spot (swap).
+    _VoxelWriteBuffer[currentIndex] = targetVoxelRead;
+    return true;
+  }
+
+  return false;
+}
+
+bool CheckDirection(uint targetDirection, uint3 currentPosition, uint currentIndex, out int validIndex) {
+  int checkNeighbourIndex = GetIndex(currentPosition + neighbourVoxels[targetDirection]);
+  validIndex = -1;
+    
+  // Check Neighbour Exists (Not outside the bounding box)
+  if (checkNeighbourIndex == -1) {
+    return false;
+  }
+    
+  // Check Density allows for swapping
+  uint neighbourDensity = UnpackDensity(_VoxelReadBuffer[checkNeighbourIndex]);
+  if (neighbourDensity >= UnpackDensity(_VoxelReadBuffer[currentIndex])) {
+    return false;
+  }
+    
+  // Found Valid Voxel to move into
+  validIndex = checkNeighbourIndex;
+  return true;
+}
+
+bool CheckNeighbours(uint checkNeighbourStart, uint checkNeighbourSize, uint3 currentPosition, uint currentIndex, uint randomnessInt, out int validIndex) {
+  validIndex = -1;
+  for (uint i = 0; i < checkNeighbourSize; i++)
+  {
+    int randomAdjustedID = checkNeighbourStart + ((i + randomnessInt) % checkNeighbourSize);
+    int checkNeighbourIndex = GetIndex(currentPosition + neighbourVoxels[randomAdjustedID]);
+    
+    // Check Neighbour Exists (Not outside the bounding box)
+    if (checkNeighbourIndex == -1)
+    {
+      continue;
+    }
+    
+    // Check Density allows for swapping
+    uint neighbourDensity = UnpackDensity(_VoxelReadBuffer[checkNeighbourIndex]);
+    if (neighbourDensity >= UnpackDensity(_VoxelReadBuffer[currentIndex]))
+    {
+      continue;
+    }
+    
+    // Found Valid Voxel to move into
+    validIndex = checkNeighbourIndex;
+    return true;
+  }
+  return false;
+}
+
+bool FindNeighbourOfType(uint3 currentPosition, uint currentIndex, uint targetType, out int validIndex) {
+  for (uint i = 0; i < 14; i++) {
+    int checkNeighbourIndex = GetIndex(currentPosition + neighbourVoxels[i]);
+    
+    // Check Neighbour Exists (Not outside the bounding box)
+    if (checkNeighbourIndex == -1) {
+      continue;
+    }
+    
+    // Check Density allows for swapping
+    uint neighbourType = UnpackType(_VoxelReadBuffer[checkNeighbourIndex]);
+    if (neighbourType != targetType) {
+      continue;
+    }
+    
+    // Found Valid Voxel to move into
+    validIndex = checkNeighbourIndex;
+    return true;
+  }
+  validIndex = -1;
+  return false;
+}
+
+// -------------------------- SIMULATION LOGICS ------------------------------
+
+bool ProcessSand (uint3 id, int index, uint voxelData) {
+  int validIndex;
+  uint randomVal = UnpackRandom(_VoxelReadBuffer[index]);
+  int randomOffset = randi(id.yz + uint2(index, randomVal));
+  
+  
+  // Try moving straight down
+  if (CheckDirection(DIR_DOWN, id, index, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+  
+  // Next try moving diagonally down
+  if (CheckNeighbours(DIR_DOWN_RIGHT, 4, id, index, randomOffset, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+  
+  // Next check if in water
+  validIndex = GetIndex(id + neighbourVoxels[DIR_DOWN]);
+  if (validIndex != -1 && UnpackType(_VoxelReadBuffer[validIndex]) == WATER) {
+    return AttemptDisplace(index, validIndex, voxelData);
+  }
+  
+  return false;
+}
+
+bool ProcessWater(uint3 id, int index, uint voxelData) {
+  int validIndex;
+  uint randomVal = UnpackRandom(_VoxelReadBuffer[index]);
+  int randomOffset = randi(id.yz + uint2(index, randomVal));
+  
+  // Try moving straight down
+  if (CheckDirection(DIR_DOWN, id, index, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData))
+      return true;
+  }
+         
+  // Next try moving diagonally down
+  if (CheckNeighbours(DIR_DOWN_RIGHT, 4, id, index, randomOffset, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData))
+      return true;
+  }
+  
+  // Next try moving sideways
+  if (CheckNeighbours(DIR_RIGHT, 4, id, index, randomVal + 1, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData))
+      return true;
+  }
+  
+  _VoxelWriteBuffer[index] = packValue(RANDOM_MASK, RANDOM_SHIFT, (randomVal + 1) % 4, _VoxelReadBuffer[index]);
+  return true;
+}
+
+bool ProcessFire(uint3 id, int index, uint voxelData) {
+  // Decrease Life/Time
+  uint currentLife = UnpackTime(voxelData);
+  uint updatedVoxel = packValue(TIME_MASK, TIME_SHIFT, currentLife - 1, voxelData);
+  
+  // Burn Out
+  if (currentLife <= 1) {
+    _VoxelWriteBuffer[index] = EMPTY;
+    return true;
+  }
+  
+  _VoxelWriteBuffer[index] = updatedVoxel;
+   
+  
+  // Interaction : Turn Water to Steam
+  int waterIndex;
+  if (FindNeighbourOfType(id, index, WATER, waterIndex)) {
+    uint waterVal = _VoxelReadBuffer[waterIndex];
+    uint steamVal = PackVoxel(STEAM, 1, 128, 0);
+    uint originalValue;
+    InterlockedCompareExchange(_VoxelWriteBuffer[waterIndex], waterVal, steamVal, originalValue);
+  }
+  
+  // Interaction : Turn Wood to Smoke
+  int woodIndex;
+  if (FindNeighbourOfType(id, index, WOOD, woodIndex)) {
+    _VoxelWriteBuffer[woodIndex] = updatedVoxel;
+    
+    updatedVoxel = PackVoxel(SMOKE, 1, 128, 0);
+    _VoxelWriteBuffer[index] = updatedVoxel;
+  }
+  
+  return true;
+}
+
+bool ProcessSteam(uint3 id, int index, uint voxelData) {
+  int validIndex;
+  uint randomVal = UnpackRandom(_VoxelReadBuffer[index]);
+  int randomOffset = randi(id.yz + uint2(index, randomVal));
+  
+  // Try moving upwards
+  if (CheckDirection(DIR_UP, id, index, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+  
+  // Try moving diagonally up
+  if (CheckNeighbours(DIR_UP_RIGHT, 4, id, index, randomVal, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+  
+  if (CheckNeighbours(DIR_RIGHT, 4, id, index, randomVal, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+  
+  _VoxelWriteBuffer[index] = packValue(RANDOM_MASK, RANDOM_SHIFT, (randomVal + 1) % 4, _VoxelReadBuffer[index]);
+  
+  return false;
+}
+
+bool ProcessSmoke(uint3 id, int index, uint voxelData) {  
+  uint currentLife = UnpackTime(voxelData);
+  uint randomVal = randi(id.yz + uint2(index, UnpackRandom(voxelData)));
+  int validIndex;
+   
+    // Die if life is 0
+  if (currentLife == 0) {
+    _VoxelWriteBuffer[index] = EMPTY;
+    return true;
+  }
+   
+    // 1. Try Move UP
+  if (CheckDirection(DIR_UP, id, index, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+   
+    // 2. Move Diagonals
+  if (CheckNeighbours(DIR_UP_RIGHT, 4, id, index, randomVal, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+   
+    // 3. Move Sideways
+  if (CheckNeighbours(DIR_RIGHT, 4, id, index, randomVal, validIndex)) {
+    if (AttemptMove(index, validIndex, voxelData)) return true;
+  }
+   
+  // Decay Life
+  uint decayAmount = (randomVal % 2) + 1; // Decay by 1 or 2
+  uint newLife = (uint) max(0, (int) currentLife - (int) decayAmount);
+  uint updatedVoxel = packValue(TIME_MASK, TIME_SHIFT, newLife, voxelData);
+    
+  _VoxelWriteBuffer[index] = updatedVoxel;
+  
+  return false;
+}
+
+[numthreads(8, 8, 8)]
+void ClearBuffer(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= _Width || id.y >= _Height || id.z >= _Depth)
+    return;
+  int index = GetIndex(id);
+  _VoxelWriteBuffer[index] = EMPTY;
+}
+
+[numthreads(8, 8, 8)]
+void Simulate(uint3 id : SV_DispatchThreadID) {
+  // Check within bounds
+  if (id.x >= _Width || id.y >= _Height || id.z >= _Depth) {
+    return;
+  }
+
+  int index = GetIndex(id);
+  uint voxel = _VoxelReadBuffer[index];
+  uint voxelType = UnpackType(voxel);
+  
+  if (voxelType == EMPTY) return;
+  
+  // Stats voxel count
+  if (voxelType != EMPTY) {
+    InterlockedAdd(_VoxelStatsBuffer[0], 1);
+  }
+  
+  bool moved = false;
+  
+  switch (voxelType) {
+    case (SAND):
+      moved = ProcessSand(id, index, voxel);
+      break;
+    case (WATER):
+      moved = ProcessWater(id, index, voxel);
+      break;
+    case (FIRE):
+      moved = ProcessFire(id, index, voxel);
+      break;
+    case (STEAM):
+      moved = ProcessSteam(id, index, voxel);
+      break;
+    case (SMOKE):
+      moved = ProcessSmoke(id, index, voxel);
+      break;
+  } 
+  
+  if (!moved && _VoxelWriteBuffer[index] == EMPTY) {
+    _VoxelWriteBuffer[index] = voxel;
+  }
+
+}

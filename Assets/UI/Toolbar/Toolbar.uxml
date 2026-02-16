@@ -1,0 +1,71 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/MainStyle.uss?fileID=7433441132597879392&amp;guid=148f7fd9e8d2332458ab4553a7d71f19&amp;type=3#MainStyle" />
+    <ui:VisualElement name="Toolbar" style="flex-grow: 1; flex-direction: column-reverse; position: absolute; left: 0; top: 0; right: 0; bottom: 0;">
+        <ui:VisualElement name="menuBar" class="panel" style="bottom: auto; position: relative; align-self: stretch; flex-direction: row; right: auto; left: auto; justify-content: center;">
+            <ui:Button text="create" name="createBtn" class="button" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+            <ui:Button text="destroy" name="destroyBtn" class="button" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+            <ui:Button text="modify" name="modifyBtn" class="button" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+            <ui:Button text="settings" name="settingsBtn" class="button" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="subMenuBar" class="panel" style="bottom: auto; position: relative; align-self: stretch; flex-direction: row; right: auto; left: auto; justify-content: center;">
+            <ui:VisualElement name="createVis" style="flex-grow: 1; flex-direction: row; display: flex;">
+                <ui:DropdownField label="type :" name="type" choices="empty,wood,sand,water,fire" class="dropdown">
+                    <Bindings>
+                        <ui:DataBinding property="index" data-source-path="creationType" data-source="project://database/Assets/Configs/Settings/CreateSettings.asset?fileID=11400000&amp;guid=4b8fe014ba0ddf0458eaaade120b8cd5&amp;type=2#CreateSettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:DropdownField>
+                <ui:DropdownField label="method :" name="type" choices="replace,fill" class="dropdown">
+                    <Bindings>
+                        <ui:DataBinding property="index" data-source-path="creationMethod" data-source="project://database/Assets/Configs/Settings/CreateSettings.asset?fileID=11400000&amp;guid=4b8fe014ba0ddf0458eaaade120b8cd5&amp;type=2#CreateSettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:DropdownField>
+                <ui:DropdownField label="shape :" name="shape" choices="sphere,cube" class="dropdown">
+                    <Bindings>
+                        <ui:DataBinding property="index" data-source-path="creationShape" data-source="project://database/Assets/Configs/Settings/CreateSettings.asset?fileID=11400000&amp;guid=4b8fe014ba0ddf0458eaaade120b8cd5&amp;type=2#CreateSettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:DropdownField>
+                <ui:SliderInt label="scale :" value="16" high-value="128" name="scale" show-input-field="true" low-value="1" class="slider" style="flex-grow: 1;">
+                    <Bindings>
+                        <ui:DataBinding property="value" data-source-path="creationSize" data-source="project://database/Assets/Configs/Settings/CreateSettings.asset?fileID=11400000&amp;guid=4b8fe014ba0ddf0458eaaade120b8cd5&amp;type=2#CreateSettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:SliderInt>
+            </ui:VisualElement>
+            <ui:VisualElement name="destroyVis" style="flex-grow: 1; display: none; flex-direction: row;">
+                <ui:DropdownField label="shape :" name="shape" choices="sphere,cube" class="dropdown">
+                    <Bindings>
+                        <ui:DataBinding property="index" data-source-path="destroyShape" data-source="project://database/Assets/Configs/Settings/DestroySettings.asset?fileID=11400000&amp;guid=c1847dfc2a9edb24eb4a0326ca29e145&amp;type=2#DestroySettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:DropdownField>
+                <ui:SliderInt label="scale :" value="16" high-value="128" name="scale" show-input-field="true" low-value="1" class="slider" style="flex-grow: 1;">
+                    <Bindings>
+                        <ui:DataBinding property="value" data-source-path="destroyScale" data-source="project://database/Assets/Configs/Settings/DestroySettings.asset?fileID=11400000&amp;guid=c1847dfc2a9edb24eb4a0326ca29e145&amp;type=2#DestroySettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:SliderInt>
+            </ui:VisualElement>
+            <ui:VisualElement name="modifyVis" style="flex-grow: 1; display: none; flex-direction: row;">
+                <ui:DropdownField label="type :" name="type" choices="explosive,wind,heat,cool" class="dropdown">
+                    <Bindings>
+                        <ui:DataBinding property="index" data-source-path="modifyType" data-source="project://database/Assets/Configs/Settings/ModifySettings.asset?fileID=11400000&amp;guid=f5acf9bfd7dbfa94bb6e42e74c6c0097&amp;type=2#ModifySettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:DropdownField>
+                <ui:SliderInt label="strength :" value="16" high-value="100" name="strength" show-input-field="true" class="slider" style="flex-grow: 1;">
+                    <Bindings>
+                        <ui:DataBinding property="value" data-source-path="modifyStrength" data-source="project://database/Assets/Configs/Settings/ModifySettings.asset?fileID=11400000&amp;guid=f5acf9bfd7dbfa94bb6e42e74c6c0097&amp;type=2#ModifySettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:SliderInt>
+                <ui:SliderInt label="scale :" value="16" high-value="128" name="scale" show-input-field="true" low-value="1" class="slider" style="flex-grow: 1;">
+                    <Bindings>
+                        <ui:DataBinding property="value" data-source-path="modifyScale" data-source="project://database/Assets/Configs/Settings/ModifySettings.asset?fileID=11400000&amp;guid=f5acf9bfd7dbfa94bb6e42e74c6c0097&amp;type=2#ModifySettings" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:SliderInt>
+            </ui:VisualElement>
+            <ui:VisualElement name="settingsVis" style="flex-grow: 1; display: none; flex-direction: row;">
+                <ui:Button icon-image="project://database/Assets/Sprites/Icons/pause.png?fileID=2800000&amp;guid=c782588df2d249146899ccd5398e9afd&amp;type=3#pause" name="process" class="icon-button" />
+                <ui:Button icon-image="project://database/Assets/Sprites/Icons/next.png?fileID=2800000&amp;guid=34ff537730274574a805763d1b5144d4&amp;type=3#next" name="progress" class="icon-button" />
+                <ui:Button icon-image="project://database/Assets/Sprites/Icons/arrow.png?fileID=2800000&amp;guid=9c128a8da98dff643b0e9056e646ff07&amp;type=3#arrow" name="reset" class="icon-button" />
+                <ui:SliderInt label="timescale :" value="60" high-value="300" name="timescale" show-input-field="true" low-value="1" class="slider" style="flex-grow: 1;" />
+                <ui:SliderInt label="sensitivity :" value="60" high-value="100" name="timescale" show-input-field="false" low-value="1" class="slider" style="flex-grow: 1;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

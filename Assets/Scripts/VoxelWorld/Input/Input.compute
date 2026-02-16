@@ -1,0 +1,88 @@
+#pragma kernel Input
+
+
+RWStructuredBuffer<uint> _VoxelWriteBuffer;
+RWStructuredBuffer<uint> _VoxelReadBuffer;
+
+#define Sphere 0
+#define Cube 1
+
+#define Replace 0
+#define Fill 1
+
+uint _Width;
+uint _Height;
+uint _Depth;
+
+int _TargetIndex;
+uint _CreationShape;
+uint _CreationMethod;
+uint _CreationScale;
+uint _Voxel;
+
+int GetIndex(int3 id) {
+  if (id.x < 0 || id.x >= (int) _Width) {
+    return -1;
+  }
+  
+  if (id.y < 0 || id.y >= (int) _Height) {
+    return -1;
+  }
+  
+  if (id.z < 0 || id.z >= (int) _Depth) {
+    return -1;
+  }
+  
+  return id.x + id.y * _Width + id.z * _Width * _Height;
+}
+
+uint3 GetId(uint index) {
+  uint3 id = int3(0,0,0);
+  
+  uint sliceSize = _Width * _Height;
+  id.z = index / sliceSize;
+  
+  uint remainingIndex = index % sliceSize;
+  id.y = remainingIndex / _Width;
+  
+  id.x = remainingIndex % _Width;
+  
+  return id;
+}
+
+[numthreads(8,8,8)]
+void Input(uint3 id : SV_DispatchThreadID) {
+  uint3 targetId = GetId(_TargetIndex);
+  switch (_CreationShape) {
+    case (Sphere):
+      if ((uint)distance(targetId, id) > _CreationScale) {
+        return;
+      }
+      break;
+    case (Cube):
+      if ((int)targetId.x < (int)id.x - (int)_CreationScale || targetId.x >= id.x + _CreationScale) {
+        return;
+      }
+      if ((int)targetId.y < (int) id.y - (int) _CreationScale || targetId.y >= id.y + _CreationScale) {
+        return;
+      }
+      if ((int)targetId.z < (int) id.z - (int) _CreationScale || targetId.z >= id.z + _CreationScale) {
+        return;
+      }
+      break;
+  }
+  
+  
+  switch (_CreationMethod) {
+    case (Replace):
+      break;
+    case (Fill):
+      if (_VoxelReadBuffer[GetIndex(id)] != 0) {
+        return;
+      }
+      break;
+  }
+    
+  _VoxelWriteBuffer[GetIndex(id)] = _Voxel;
+  
+}

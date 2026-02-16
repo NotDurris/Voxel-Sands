@@ -1,0 +1,31 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/MainStyle.uss?fileID=7433441132597879392&amp;guid=148f7fd9e8d2332458ab4553a7d71f19&amp;type=3#MainStyle" />
+    <ui:VisualElement name="Performance" class="panel" style="flex-grow: 1; left: 0; top: 0; position: absolute; margin-top: 32px; margin-right: 32px; margin-bottom: 32px; margin-left: 32px;">
+        <ui:Label text="Performance" name="title" class="text" style="padding-left: 2px; margin-left: 8px; margin-right: 8px;" />
+        <ui:VisualElement name="divider" style="flex-grow: 1; border-left-color: rgb(228, 229, 233); border-right-color: rgb(228, 229, 233); border-top-color: rgb(228, 229, 233); border-bottom-color: rgb(228, 229, 233); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;" />
+        <ui:VisualElement name="FPS" style="flex-grow: 1; flex-direction: row; justify-content: space-between;">
+            <ui:Label text="FPS" name="fpsLbl" class="text" style="padding-left: 2px; -unity-font-style: normal;" />
+            <ui:Label name="fpsValue" class="text" style="padding-left: 2px; -unity-font-style: normal; -unity-text-align: upper-right;">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="currentFPS" data-source="project://database/Assets/Scripts/Performance/Stats.asset?fileID=11400000&amp;guid=e2bac8d7bdf686e4b9d07c3e9e4bc46e&amp;type=2#Stats" binding-mode="ToTarget" />
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="FRAMETIME" style="flex-grow: 1; flex-direction: row; justify-content: space-between;">
+            <ui:Label text="FRAMETIME" name="frametimeLbl" class="text" style="padding-left: 2px; -unity-font-style: normal;" />
+            <ui:Label name="frametimeValue" class="text" style="padding-left: 2px; -unity-font-style: normal; min-width: 100px; -unity-text-align: upper-right;">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="currentFrameTime" data-source="project://database/Assets/Scripts/Performance/Stats.asset?fileID=11400000&amp;guid=e2bac8d7bdf686e4b9d07c3e9e4bc46e&amp;type=2#Stats" binding-mode="ToTarget" />
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="VOXELS" style="flex-grow: 1; flex-direction: row; justify-content: space-between;">
+            <ui:Label text="VOXELS" name="voxelsLbl" class="text" style="padding-left: 2px; -unity-font-style: normal;" />
+            <ui:Label name="voxelsValue" class="text" style="padding-left: 2px; -unity-font-style: normal; -unity-text-align: upper-right;">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="voxelCount" data-source="project://database/Assets/Scripts/Performance/Stats.asset?fileID=11400000&amp;guid=e2bac8d7bdf686e4b9d07c3e9e4bc46e&amp;type=2#Stats" binding-mode="ToTarget" />
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

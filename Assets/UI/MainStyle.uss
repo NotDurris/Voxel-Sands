@@ -1,0 +1,181 @@
+VisualElement.panel {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left-color: rgb(22, 22, 22);
+    border-right-color: rgb(22, 22, 22);
+    border-top-color: rgb(22, 22, 22);
+    border-bottom-color: rgb(22, 22, 22);
+    border-top-width: 3px;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    background-color: rgb(31, 31, 31);
+}
+
+Button.button {
+    border-top-left-radius: 1px;
+    border-top-right-radius: 1px;
+    border-bottom-right-radius: 1px;
+    border-bottom-left-radius: 1px;
+    border-top-width: 0;
+    border-right-width: 1px;
+    border-bottom-width: 0;
+    border-left-width: 1px;
+    background-color: rgb(31, 31, 31);
+    border-left-color: rgb(22, 22, 22);
+    border-right-color: rgb(22, 22, 22);
+    border-top-color: rgb(22, 22, 22);
+    border-bottom-color: rgb(22, 22, 22);
+    transition-duration: 0.1s;
+    transition-timing-function: ease-in-out;
+    color: rgb(228, 229, 233);
+    padding-top: 4px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    padding-left: 4px;
+    -unity-font-definition: url("project://database/Assets/Fonts/Sono-VariableFont_MONO,wght.ttf?fileID=12800000&guid=8e669c827b9e1554dabe387dee543ed1&type=3#Sono-VariableFont_MONO,wght");
+    -unity-font-style: bold;
+}
+
+Button.button_highlit {
+    background-color: rgb(84, 84, 84);
+    transition-duration: 0.1s;
+    transition-timing-function: ease-in-out;
+}
+
+Button.button:hover {
+    background-color: rgb(46, 46, 46);
+    transition-duration: 0.1s;
+    transition-timing-function: ease-in-out;
+    color: rgb(255, 255, 255);
+}
+
+DropdownField.dropdown {
+    flex-grow: 1;
+    flex-shrink: 0;
+}
+
+DropdownField.dropdown > Label {
+    color: rgb(228, 229, 233);
+    font-size: 18px;
+    align-self: center;
+    -unity-text-align: upper-center;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    -unity-font-definition: url("project://database/Assets/Fonts/Sono-VariableFont_MONO,wght.ttf?fileID=12800000&guid=8e669c827b9e1554dabe387dee543ed1&type=3#Sono-VariableFont_MONO,wght");
+    -unity-font-style: bold;
+}
+
+DropdownField.dropdown > VisualElement {
+    align-self: center;
+    background-color: rgb(22, 22, 22);
+    border-bottom-width: 1px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-left-width: 1px;
+    border-left-color: rgb(47, 47, 47);
+    border-right-color: rgb(47, 47, 47);
+    border-top-color: rgb(47, 47, 47);
+    border-bottom-color: rgb(47, 47, 47);
+    padding-top: 4px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    padding-left: 4px;
+    min-width: 100px;
+    -unity-text-align: upper-center;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+DropdownField.dropdown > VisualElement > PopupTextElement {
+    color: rgb(228, 229, 233);
+    font-size: 18px;
+    align-self: center;
+    -unity-text-align: upper-center;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    -unity-font-definition: url("project://database/Assets/Fonts/Sono-VariableFont_MONO,wght.ttf?fileID=12800000&guid=8e669c827b9e1554dabe387dee543ed1&type=3#Sono-VariableFont_MONO,wght");
+    -unity-font-style: bold;
+}
+
+DropdownField.dropdown > VisualElement > VisualElement {
+    align-self: center;
+    margin-top: 4px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    margin-left: 4px;
+    -unity-background-image-tint-color: rgb(228, 229, 233);
+}
+
+SliderInt.slider {
+}
+
+SliderInt.slider > Label {
+    color: rgb(228, 229, 233);
+    -unity-font-definition: url("project://database/Assets/Fonts/Sono-VariableFont_MONO,wght.ttf?fileID=12800000&guid=8e669c827b9e1554dabe387dee543ed1&type=3#Sono-VariableFont_MONO,wght");
+    -unity-font-style: bold;
+    -unity-text-align: upper-center;
+    font-size: 18px;
+}
+
+SliderInt.slider #unity-text-input {
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("project://database/Assets/Fonts/Sono-VariableFont_MONO,wght.ttf?fileID=12800000&guid=8e669c827b9e1554dabe387dee543ed1&type=3#Sono-VariableFont_MONO,wght");
+    -unity-font-style: bold;
+    background-color: rgb(22, 22, 22);
+    border-left-color: rgb(47, 47, 47);
+    border-right-color: rgb(47, 47, 47);
+    border-top-color: rgb(47, 47, 47);
+    border-bottom-color: rgb(47, 47, 47);
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    -unity-text-align: middle-center;
+}
+
+Button.icon-button {
+    background-color: rgba(0, 0, 0, 0);
+    max-width: 24px;
+    max-height: 24px;
+    margin-top: 8px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    margin-left: 8px;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+}
+
+Label.text {
+    color: rgb(228, 229, 233);
+    -unity-font-definition: url("project://database/Assets/Fonts/Sono-VariableFont_MONO,wght.ttf?fileID=12800000&guid=8e669c827b9e1554dabe387dee543ed1&type=3#Sono-VariableFont_MONO,wght");
+    -unity-font-style: bold;
+    -unity-text-align: upper-center;
+    font-size: 18px;
+}
